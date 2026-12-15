@@ -1,6 +1,12 @@
 import type { AxiosResponse } from 'axios'
 import { api } from './http/api'
-import type { AuthResponse, LoginResponse } from '../types/types'
+import type { AuthResponse, LoginResponse, User } from '../types/types'
+
+function isUserPayload(data: unknown): data is User {
+  if (!data || typeof data !== 'object') return false
+  const user = data as User
+  return typeof user.id === 'number' || typeof user.email === 'string' || typeof user.sub === 'number'
+}
 
 export async function createUser(name: string, email: string, password: string) {
   const res: AxiosResponse<AuthResponse> = await api.post('/auth/register', {
@@ -28,8 +34,8 @@ export async function updateUser(data: { name: string }) {
 
 export async function checkAuth() {
   try {
-    await api.get('/auth/me')
-    return true
+    const res = await api.get('/auth/me')
+    return isUserPayload(res.data)
   } catch {
     return false
   }
@@ -37,8 +43,8 @@ export async function checkAuth() {
 
 export async function getUser() {
   try {
-    const user = await api.get('/auth/me')
-    return user.data;
+    const res = await api.get('/auth/me')
+    return isUserPayload(res.data) ? res.data : false
   } catch {
     return false
   }
