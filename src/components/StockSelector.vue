@@ -133,6 +133,16 @@
                         <v-chip size="x-small" :color="getStatusColor(stock.status)" variant="tonal" class="!text-[10px] !h-auto !px-2 !py-0.5">
                             {{ stock.status }}
                         </v-chip>
+                        <v-chip
+                            v-if="analysis.modelId === 'custom' && analysis.isExcluded(stock)"
+                            size="x-small"
+                            color="#ef4444"
+                            variant="tonal"
+                            class="!text-[10px] !h-auto !px-2 !py-0.5"
+                        >
+                            <v-icon start size="10">mdi-cancel</v-icon>
+                            vetada
+                        </v-chip>
                     </div>
                     <div class="shrink-0">
                         <v-icon

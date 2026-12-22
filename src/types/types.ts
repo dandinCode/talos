@@ -21,6 +21,12 @@ export interface ConstraintConfig {
   requireMinSectors: boolean;
 }
 
+export interface ExclusionConfig {
+  sectors: string[];
+  symbols: string[];
+  companies: string[];
+}
+
 export interface OptimizationModel {
   id: string;
   name: string;
@@ -37,6 +43,7 @@ export interface PortfolioAnalysis {
   acceptableRisk?: number
   modelId?: string
   constraints?: ConstraintConfig
+  exclusions?: ExclusionConfig
 }
 
 export interface AuthResponse {

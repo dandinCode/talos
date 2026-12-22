@@ -60,6 +60,7 @@
                     <div class="grid grid-cols-1 !gap-4">
                         <OptimizationModelSelector />
                         <ConstraintSelector />
+                        <ExclusionSelector />
 
                         <div
                             class="grid !gap-6 items-stretch max-md:!gap-4"
@@ -159,7 +160,9 @@ import DateRangeSelector from "@/components/DateRangeSelector.vue";
 import AcceptableRiskInput from "@/components/AcceptableRiskInput.vue";
 import OptimizationModelSelector from "@/components/OptimizationModelSelector.vue";
 import ConstraintSelector from "@/components/ConstraintSelector.vue";
+import ExclusionSelector from "@/components/ExclusionSelector.vue";
 import { useAnalysisStore } from "@/stores/analysisStore";
+import { useStocksStore } from "@/stores/stocksStore";
 import { analyzeStocks } from "@/services/analisys";
 import ModelResult from "@/components/ModelResult.vue";
 import { notify } from "@/utils/toast";
@@ -169,6 +172,7 @@ const modelResult = ref<any | null>(null);
 const runError = ref<string | null>(null);
 const resultsRef = ref<HTMLElement | null>(null);
 const analysis = useAnalysisStore();
+const stocks = useStocksStore();
 const loading = ref(false)
 
 const showRiskInput = computed(() => {
@@ -176,9 +180,22 @@ const showRiskInput = computed(() => {
     return analysis.constraints.useRiskLimit;
 });
 
+const effectiveSymbols = computed(() => {
+    if (analysis.modelId !== 'custom') return analysis.selectedSymbols;
+    return analysis.selectedSymbols.filter((symbol) => {
+        const stock = stocks.symbols.find((s) => s.symbol === symbol);
+        return !analysis.isExcluded(stock ?? { symbol });
+    });
+});
+
 async function runModel() {
     if (!analysis.selectedSymbols || analysis.selectedSymbols.length < 5) {
         notify.error('Selecione pelo menos 5 ações para uma otimização eficiente.');
+        return;
+    }
+
+    if (effectiveSymbols.value.length < 5) {
+        notify.error('Após aplicar os critérios de exclusão restaram menos de 5 ações.');
         return;
     }
 
@@ -192,6 +209,11 @@ async function runModel() {
 
     if (analysis.modelId === 'custom') {
         payload.constraints = { ...analysis.constraints }
+        payload.exclusions = {
+            sectors: [...analysis.exclusions.sectors],
+            symbols: [...analysis.exclusions.symbols],
+            companies: [...analysis.exclusions.companies],
+        }
     }
 
     if (analysis.start && analysis.start.trim() !== '') {

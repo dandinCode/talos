@@ -78,6 +78,7 @@ function selectModel(model: OptimizationModel) {
     analysis.setModelId(model.id);
     if (!model.customizable) {
         analysis.resetConstraints();
+        analysis.resetExclusions();
     }
 }
 </script>
