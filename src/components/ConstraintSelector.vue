@@ -16,26 +16,49 @@
             <div
                 v-for="item in constraintOptions"
                 :key="item.key"
-                class="flex items-start !gap-3 !p-3 rounded-xl border border-[rgb(185_157_117/0.12)] bg-black/25"
+                class="flex flex-col !gap-3 !p-3 rounded-xl border border-[rgb(185_157_117/0.12)] bg-black/25"
             >
-                <v-switch
-                    :model-value="analysis.constraints[item.key]"
-                    color="#B99D75"
-                    density="compact"
-                    hide-details
-                    @update:model-value="analysis.setConstraint(item.key, Boolean($event))"
-                />
-                <div>
-                    <p class="text-talos-cream !text-sm font-medium !m-0">{{ item.label }}</p>
-                    <p class="text-[rgb(255_252_239/0.55)] !text-xs !m-0 !mt-1">{{ item.description }}</p>
+                <div class="flex items-start !gap-3">
+                    <v-switch
+                        :model-value="analysis.constraints[item.key]"
+                        color="#B99D75"
+                        density="compact"
+                        hide-details
+                        @update:model-value="analysis.setConstraint(item.key, Boolean($event))"
+                    />
+                    <div>
+                        <p class="text-talos-cream !text-sm font-medium !m-0">{{ item.label }}</p>
+                        <p class="text-[rgb(255_252_239/0.55)] !text-xs !m-0 !mt-1">{{ item.description }}</p>
+                    </div>
                 </div>
+
+                <v-text-field
+                    v-if="item.key === 'useMinAssets' && analysis.constraints.useMinAssets"
+                    :model-value="analysis.minAssets"
+                    type="number"
+                    label="Quantidade mínima de ativos"
+                    variant="outlined"
+                    density="compact"
+                    color="#B99D75"
+                    class="talos-v-custom-input"
+                    :min="MIN_ASSETS_LOWER_BOUND"
+                    :max="MIN_ASSETS_UPPER_BOUND"
+                    :hint="`Cada ativo escolhido recebe no mínimo ${MIN_ASSET_WEIGHT_PERCENT}% da carteira.`"
+                    persistent-hint
+                    @update:model-value="analysis.setMinAssets(Number($event))"
+                />
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { useAnalysisStore } from '@/stores/analysisStore';
+import {
+    useAnalysisStore,
+    MIN_ASSETS_LOWER_BOUND,
+    MIN_ASSETS_UPPER_BOUND,
+    MIN_ASSET_WEIGHT_PERCENT,
+} from '@/stores/analysisStore';
 import type { ConstraintConfig } from '@/types/types';
 
 const analysis = useAnalysisStore();
@@ -64,6 +87,11 @@ const constraintOptions: {
         key: 'requireMinSectors',
         label: 'Diversificação mínima',
         description: 'Exige pelo menos 5 setores diferentes na seleção de ações.',
+    },
+    {
+        key: 'useMinAssets',
+        label: 'Quantidade mínima de ativos',
+        description: 'A carteira otimizada deve conter pelo menos a quantidade de ativos definida.',
     },
 ];
 </script>

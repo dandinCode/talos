@@ -7,7 +7,13 @@ export const DEFAULT_CONSTRAINTS: ConstraintConfig = {
   useSectorCap: true,
   useFullAllocation: true,
   requireMinSectors: true,
+  useMinAssets: false,
 };
+
+export const MIN_ASSETS_LOWER_BOUND = 2;
+export const MIN_ASSETS_UPPER_BOUND = 50;
+export const MIN_ASSET_WEIGHT_PERCENT = 2;
+export const DEFAULT_MIN_ASSETS = 8;
 
 export const DEFAULT_EXCLUSIONS: ExclusionConfig = {
   sectors: [],
@@ -22,6 +28,7 @@ export const useAnalysisStore = defineStore('analysisStore', () => {
   const acceptableRisk = ref<number | null>(null);
   const modelId = ref<string>('1.0');
   const constraints = ref<ConstraintConfig>({ ...DEFAULT_CONSTRAINTS });
+  const minAssets = ref<number>(DEFAULT_MIN_ASSETS);
   const exclusions = ref<ExclusionConfig>({
     sectors: [...DEFAULT_EXCLUSIONS.sectors],
     symbols: [...DEFAULT_EXCLUSIONS.symbols],
@@ -55,6 +62,11 @@ export const useAnalysisStore = defineStore('analysisStore', () => {
 
   function resetConstraints() {
     constraints.value = { ...DEFAULT_CONSTRAINTS };
+    minAssets.value = DEFAULT_MIN_ASSETS;
+  }
+
+  function setMinAssets(value: number) {
+    minAssets.value = Number.isFinite(value) ? Math.trunc(value) : DEFAULT_MIN_ASSETS;
   }
 
   function setExclusion<K extends keyof ExclusionConfig>(key: K, values: ExclusionConfig[K]) {
@@ -85,6 +97,7 @@ export const useAnalysisStore = defineStore('analysisStore', () => {
     acceptableRisk,
     modelId,
     constraints,
+    minAssets,
     exclusions,
     toggleSymbol,
     selectAll,
@@ -92,6 +105,7 @@ export const useAnalysisStore = defineStore('analysisStore', () => {
     setModelId,
     setConstraint,
     resetConstraints,
+    setMinAssets,
     setExclusion,
     isExcluded,
     resetExclusions,

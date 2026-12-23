@@ -161,7 +161,7 @@ import AcceptableRiskInput from "@/components/AcceptableRiskInput.vue";
 import OptimizationModelSelector from "@/components/OptimizationModelSelector.vue";
 import ConstraintSelector from "@/components/ConstraintSelector.vue";
 import ExclusionSelector from "@/components/ExclusionSelector.vue";
-import { useAnalysisStore } from "@/stores/analysisStore";
+import { useAnalysisStore, MIN_ASSETS_LOWER_BOUND, MIN_ASSETS_UPPER_BOUND } from "@/stores/analysisStore";
 import { useStocksStore } from "@/stores/stocksStore";
 import { analyzeStocks } from "@/services/analisys";
 import ModelResult from "@/components/ModelResult.vue";
@@ -179,6 +179,10 @@ const showRiskInput = computed(() => {
     if (analysis.modelId !== 'custom') return true;
     return analysis.constraints.useRiskLimit;
 });
+
+const useMinAssets = computed(
+    () => analysis.modelId === 'custom' && analysis.constraints.useMinAssets,
+);
 
 const effectiveSymbols = computed(() => {
     if (analysis.modelId !== 'custom') return analysis.selectedSymbols;
@@ -199,6 +203,17 @@ async function runModel() {
         return;
     }
 
+    if (useMinAssets.value) {
+        if (analysis.minAssets < MIN_ASSETS_LOWER_BOUND || analysis.minAssets > MIN_ASSETS_UPPER_BOUND) {
+            notify.error(`A quantidade mínima de ativos deve estar entre ${MIN_ASSETS_LOWER_BOUND} e ${MIN_ASSETS_UPPER_BOUND}.`);
+            return;
+        }
+        if (analysis.minAssets > effectiveSymbols.value.length) {
+            notify.error(`A quantidade mínima de ativos (${analysis.minAssets}) é maior que o número de ações disponíveis (${effectiveSymbols.value.length}).`);
+            return;
+        }
+    }
+
     modelResult.value = null;
     runError.value = null;
 
@@ -213,6 +228,9 @@ async function runModel() {
             sectors: [...analysis.exclusions.sectors],
             symbols: [...analysis.exclusions.symbols],
             companies: [...analysis.exclusions.companies],
+        }
+        if (useMinAssets.value) {
+            payload.minAssets = analysis.minAssets
         }
     }
 

@@ -19,6 +19,7 @@ export interface ConstraintConfig {
   useSectorCap: boolean;
   useFullAllocation: boolean;
   requireMinSectors: boolean;
+  useMinAssets: boolean;
 }
 
 export interface ExclusionConfig {
@@ -44,6 +45,7 @@ export interface PortfolioAnalysis {
   modelId?: string
   constraints?: ConstraintConfig
   exclusions?: ExclusionConfig
+  minAssets?: number
 }
 
 export interface AuthResponse {
